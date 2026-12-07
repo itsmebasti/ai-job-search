@@ -122,7 +122,7 @@ company["projects"] = [f for f in company["projects"] if not company.get("min_pe
 for f in company["projects"]:
     rows.append({"key": "co:" + f["id"], "co": True, "topics": f.get("topics") or [], "people": f.get("people"), "capacity": f.get("capacity", ""), "rate": f.get("rate"),
         "rateNote": f.get("rate_note", ""), "posted": f.get("posted") or "", "due": f.get("due") or "", "entryRank": f.get("entry_rank"), "effortHours": f.get("effort_hours"),
-        "group": f.get("group", ""), "land": f.get("land", ""), "eligible": f.get("eligible", ""), "eligibleWhy": f.get("eligible_why", ""), "entry": f.get("entry", ""), "entryWhy": f.get("entry_why", ""), "effort": f.get("effort", ""),
+        "group": f.get("group", ""), "land": f.get("land", ""), "start": f.get("start") or "", "staff": f.get("staff", ""), "eligible": f.get("eligible", ""), "eligibleWhy": f.get("eligible_why", ""), "entry": f.get("entry", ""), "entryWhy": f.get("entry_why", ""), "effort": f.get("effort", ""),
         "score": f.get("score"), "verdict": "", "title": f["title"], "company": f["buyer"] + " · " + f["kind"], "url": f["url"],
         "loc": f["frame"], "locv": "", "salary": "", "apply": f.get("next", ""), "anchor": f.get("volume", ""), "tags": [], "draft": "", "subject": "", "form": "",
         "where": None, "cv": None, "strengths": f.get("strengths") or [], "gaps": f.get("gaps") or [], "jobstatus": "new"})
@@ -247,7 +247,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 <p class="sub" id="cosub"></p>
 <div class="bar" id="cobar" style="position:static;border-bottom:0;padding-top:0"><label>Sortieren <select id="cosort"></select></label> <label>Thema <select id="cotopic"></select></label> <label>Art <select id="cogroup"></select></label> <label>Land <select id="coland"></select></label> <label>Eignung <select id="coelig"></select></label> <span class="count" id="cocountshown"></span></div>
 <div id="colist"></div>
-<h2>Wege ohne Ausschreibung</h2>
+<h2 id="cowaystitle">Wege ohne Ausschreibung</h2>
 <div id="coways"></div>
 <p class="hint" id="coskip" style="margin-top:8px"></p>
 </div>
@@ -416,6 +416,7 @@ const CO_SORTS = [
   ['people', 'Kapazität (meiste Leute zuerst)', r => r.people == null ? 1e9 : -r.people],
   ['rate', 'Geschätzter Stundensatz (höchster zuerst)', r => r.rate == null ? 1e9 : -r.rate],
   ['posted', 'Aktualität (neueste zuerst)', r => r.posted ? -Date.parse(r.posted) : 1e15],
+  ['start', 'Geld ab wann (frühester Start zuerst)', r => r.start ? Date.parse(r.start) : 1e15],
   ['due', 'Frist (nächste zuerst)', r => r.due ? Date.parse(r.due) : 1e15],
   ['eligible', 'Eignung (erfüllbare zuerst)', r => ({yes: 0, open: 1, partner: 2, unknown: 3, no: 4})[r.eligible] ?? 3],
   ['entry', 'Reinkommen (leichteste zuerst)', r => r.entryRank == null ? 1e9 : r.entryRank],
@@ -485,6 +486,7 @@ function render(){
     t.appendChild(meta);
     const an = el('div', 'anchor'); an.appendChild(el('strong', null, r.co ? 'Volumen: ' : r.fl ? 'Stundensatz: ' : 'Gehaltsanker: ')); an.appendChild(document.createTextNode(r.anchor)); t.appendChild(an);
     if (r.co && r.eligibleWhy) { const e0 = el('div', 'anchor'); e0.appendChild(el('strong', null, 'Eignung: ')); e0.appendChild(document.createTextNode(r.eligibleWhy)); t.appendChild(e0); }
+    if (r.co && (r.start || r.staff)) { const e3 = el('div', 'anchor'); e3.appendChild(el('strong', null, 'Start und Besetzung: ')); e3.appendChild(document.createTextNode((r.start ? 'frühestens ' + r.start.slice(5, 7) + '/' + r.start.slice(0, 4) + ' (geschätzt)' : 'Start offen') + (r.staff ? ' · ' + r.staff : ''))); t.appendChild(e3); }
     if (r.co && r.entry) { const e1 = el('div', 'anchor'); e1.appendChild(el('strong', null, 'Reinkommen: ')); e1.appendChild(document.createTextNode(r.entry + '. ' + r.entryWhy)); t.appendChild(e1); const e2 = el('div', 'anchor'); e2.appendChild(el('strong', null, 'Aufwand: ')); e2.appendChild(document.createTextNode(r.effort)); t.appendChild(e2); }
     head.appendChild(t);
     head.appendChild(statusSelect(r.key, render));
@@ -495,6 +497,7 @@ function render(){
     [[r.co ? 'Was passt' : 'Stärken', r.strengths], [r.co ? 'Hürden' : 'Lücken', r.gaps]].forEach(([h, arr]) => { const c = el('div'); c.appendChild(el('h3', null, h)); const ul = el('ul'); arr.forEach(x => ul.appendChild(el('li', null, x))); c.appendChild(ul); cols.appendChild(c); });
     det.appendChild(cols); card.appendChild(det);
     if (!r.co) card.appendChild(draftBox(r.key, r.draft, r.subject, r.form, r.where, r.url, r.cv));
+    if (r.co) { const ow = el('input'); ow.type = 'text'; ow.placeholder = 'Entscheidung und wer es übernimmt (z. B. machen wir, Name, bis wann)'; ow.style.cssText = 'width:100%;margin:6px 0;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit'; ow.value = st.owner || ''; ow.addEventListener('input', () => { const v = store.get(r.key); v.owner = ow.value; store.set(r.key, v); }); card.appendChild(ow); }
     const ta = el('textarea'); ta.spellcheck = true; ta.lang = 'de'; ta.placeholder = 'Notiz (Datum, Ansprechpartner, nächster Schritt)'; ta.value = st.note || '';
     ta.addEventListener('input', () => { const v = store.get(r.key); v.note = ta.value; store.set(r.key, v); });
     card.appendChild(ta);
@@ -524,6 +527,7 @@ function render(){
   document.getElementById('coskip').textContent = S.skipped || '';
   document.getElementById('cocount').textContent = '(' + (D.companyCount || 0) + ')';
   initCompanyBar();
+  const wt = document.getElementById('cowaystitle'); if (S.ways_title) wt.textContent = S.ways_title; if (!(S.ways || []).length) wt.style.display = 'none';
   const sw = document.getElementById('coways'); (S.ways || []).forEach(w => { const c = el('div', 'job'); c.appendChild(el('strong', null, w[0])); c.appendChild(el('div', 'co', w[1])); sw.appendChild(c); });
   const showTab = t => { ['jobs','fl','co'].forEach(x => { document.getElementById('tab-' + x).style.display = x === t ? '' : 'none'; }); document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); try { sessionStorage.setItem('bw:tab', t); } catch(e){} render(); };
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));

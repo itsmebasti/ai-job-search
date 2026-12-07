@@ -26,6 +26,11 @@ whole application, multi-year framework agreements, lots that take several profi
 
 Cover every country named in the context.
 
+0. **Search by subject code first.** Buyers must describe neutrally, so the product or
+   method the company knows often does not appear as a word. `--cpv` finds notices by what
+   is bought; pick the codes for what the team can prove. Add `--open-only --after <date>`
+   to keep what can still be answered and `--criteria` to read the mandatory criteria in
+   the same run.
 1. **EU tenders (above the thresholds), all countries:**
 
    ```
@@ -70,6 +75,8 @@ Record per entry:
   good fit that fails a mandatory criterion is not an opportunity; say so.
 - Award notices name the winners of framework agreements. For a small company these
   winners are prospects for subcontracts; list them under `ways`.
+- `start` (ISO date, your estimate of the earliest paid start; awards take months) and
+  `staff` (which roles would be placed)
 - `next`: the one next step
 - Fields the page sorts and filters by:
   - `topics`: list of short keys for what the work is about; labels in `topic_labels` at the
@@ -85,6 +92,13 @@ Record per entry:
 You have usually read only the notice, not the tender documents with the eligibility
 criteria. Say so on the page and in the report; do not present an unread tender as within
 reach.
+
+## Demand signals outside tenders
+
+A company that advertises a role for introducing a technology has the need and the budget
+and nobody doing it yet. Search the job portals for such role titles in the company's
+region and list the employers under `ways` (heading in `ways_title`), with the role as the
+signal. Leave out employers the candidate has applied to personally.
 
 ## Step 3: Write and report
 
