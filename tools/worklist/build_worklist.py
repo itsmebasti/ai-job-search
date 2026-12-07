@@ -122,7 +122,7 @@ company["projects"] = [f for f in company["projects"] if not company.get("min_pe
 for f in company["projects"]:
     rows.append({"key": "co:" + f["id"], "co": True, "topics": f.get("topics") or [], "people": f.get("people"), "capacity": f.get("capacity", ""), "rate": f.get("rate"),
         "rateNote": f.get("rate_note", ""), "posted": f.get("posted") or "", "due": f.get("due") or "", "entryRank": f.get("entry_rank"), "effortHours": f.get("effort_hours"),
-        "group": f.get("group", ""), "land": f.get("land", ""), "start": f.get("start") or "", "staff": f.get("staff", ""), "eligible": f.get("eligible", ""), "eligibleWhy": f.get("eligible_why", ""), "entry": f.get("entry", ""), "entryWhy": f.get("entry_why", ""), "effort": f.get("effort", ""),
+        "group": f.get("group", ""), "land": f.get("land", ""), "volumeEur": f.get("volume_eur"), "start": f.get("start") or "", "staff": f.get("staff", ""), "eligible": f.get("eligible", ""), "eligibleWhy": f.get("eligible_why", ""), "entry": f.get("entry", ""), "entryWhy": f.get("entry_why", ""), "effort": f.get("effort", ""),
         "score": f.get("score"), "verdict": "", "title": f["title"], "company": f["buyer"] + " · " + f["kind"], "url": f["url"],
         "loc": f["frame"], "locv": "", "salary": "", "apply": f.get("next", ""), "anchor": f.get("volume", ""), "tags": [], "draft": "", "subject": "", "form": "",
         "where": None, "cv": None, "strengths": f.get("strengths") or [], "gaps": f.get("gaps") or [], "jobstatus": "new"})
@@ -411,14 +411,22 @@ function renderIni(){
   Object.keys(D.iniDrafts || {}).forEach(name => { const card = el('div', 'job'); card.appendChild(el('strong', null, name + ' (Initiativbewerbung)')); card.appendChild(draftBox('ini:' + name, D.iniDrafts[name], (D.iniSubjects || {})[name], (D.iniForms || {})[name], (D.iniWhere || {})[name], '', D.iniCv)); idr.appendChild(card); });
 }
 // Company tab: sort and filter the cards that render() has put into #colist.
+// "first" weighs the fit score with eligibility and the time left; the weights are a judgement call.
+const CO_ELIG_W = {yes: 1, open: 0.8, unknown: 0.6, partner: 0.4, no: 0};
+function coFirst(r){
+  const e = CO_ELIG_W[r.eligible] ?? 0.6;
+  const days = r.due ? (Date.parse(r.due) - Date.now()) / 864e5 : 60;
+  const time = days < 0 ? 0 : days < 5 ? 0.5 : days < 10 ? 0.8 : 1;
+  return (r.score || 0) * e * time;
+}
 const CO_SORTS = [
-  ['score', 'Punkte (beste zuerst)', r => -(r.score == null ? -1 : r.score)],
-  ['people', 'Kapazität (meiste Leute zuerst)', r => r.people == null ? 1e9 : -r.people],
-  ['rate', 'Geschätzter Stundensatz (höchster zuerst)', r => r.rate == null ? 1e9 : -r.rate],
-  ['posted', 'Aktualität (neueste zuerst)', r => r.posted ? -Date.parse(r.posted) : 1e15],
-  ['start', 'Geld ab wann (frühester Start zuerst)', r => r.start ? Date.parse(r.start) : 1e15],
   ['due', 'Frist (nächste zuerst)', r => r.due ? Date.parse(r.due) : 1e15],
+  ['first', 'Womit anfangen (Punkte × Eignung × Restzeit)', r => -coFirst(r)],
+  ['score', 'Punkte (beste zuerst)', r => -(r.score == null ? -1 : r.score)],
   ['eligible', 'Eignung (erfüllbare zuerst)', r => ({yes: 0, open: 1, partner: 2, unknown: 3, no: 4})[r.eligible] ?? 3],
+  ['volume', 'Volumen (größtes zuerst)', r => r.volumeEur == null ? 1e15 : -r.volumeEur],
+  ['people', 'Kapazität (meiste Leute zuerst)', r => r.people == null ? 1e9 : -r.people],
+  ['start', 'Geld ab wann (frühester Start zuerst)', r => r.start ? Date.parse(r.start) : 1e15],
   ['entry', 'Reinkommen (leichteste zuerst)', r => r.entryRank == null ? 1e9 : r.entryRank],
   ['effort', 'Aufwand (kleinster zuerst)', r => r.effortHours == null ? 1e9 : r.effortHours],
 ];
@@ -426,7 +434,7 @@ const CO_GROUPS = {tender: 'Öffentliche Ausschreibung', direct: 'Direkt vom Kun
 function coPref(k, v){ try { if (v === undefined) return sessionStorage.getItem('bw:co:' + k) || ''; sessionStorage.setItem('bw:co:' + k, v); } catch(e){} return v || ''; }
 function initCompanyBar(){
   const rows = D.rows.filter(r => r.co); const labels = (D.company || {}).topic_labels || {};
-  const fill = (id, opts, pref) => { const s = document.getElementById(id); s.textContent = ''; opts.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.appendChild(o); }); const p = coPref(pref); if (opts.some(o => o[0] === p)) s.value = p; s.addEventListener('change', () => { coPref(pref, s.value); applyCompanyView(); }); };
+  const fill = (id, opts, pref) => { const s = document.getElementById(id); s.textContent = ''; opts.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.appendChild(o); }); const p = coPref(pref) || ({elig: '!no'})[pref] || ''; if (opts.some(o => o[0] === p)) s.value = p; s.addEventListener('change', () => { coPref(pref, s.value); applyCompanyView(); }); };
   const uniq = f => [...new Set(rows.flatMap(f).filter(Boolean))];
   fill('cosort', CO_SORTS.map(x => [x[0], x[1]]), 'sort');
   fill('cotopic', [['', 'Alle']].concat(uniq(r => r.topics || []).map(t => [t, labels[t] || t])), 'topic');
@@ -479,7 +487,7 @@ function render(){
     if (r.fl || r.co) {} else if (r.salary) meta.appendChild(el('span', 'chip', r.salary)); else meta.appendChild(el('span', 'chip', 'Gehalt nicht genannt'));
     if (r.loc) meta.appendChild(el('span', 'chip', r.loc));
     if (r.co && r.eligible) meta.appendChild(el('span', 'chip ' + (r.eligible === 'yes' ? 'tag' : r.eligible === 'no' ? 'fail' : 'flag'), ((D.company || {}).eligible_labels || {})[r.eligible] || r.eligible));
-    if (r.co) { (r.topics || []).forEach(x => meta.appendChild(el('span', 'chip tag', ((D.company || {}).topic_labels || {})[x] || x))); if (r.capacity) meta.appendChild(el('span', 'chip', 'Kapazität: ' + r.capacity)); meta.appendChild(el('span', 'chip', r.rate ? 'geschätzt ' + r.rate + ' €/h' : 'Stundensatz unbekannt')); }
+    if (r.co) { (r.topics || []).forEach(x => meta.appendChild(el('span', 'chip tag', ((D.company || {}).topic_labels || {})[x] || x))); if (r.capacity) meta.appendChild(el('span', 'chip', 'Kapazität: ' + r.capacity)); if (r.rate) meta.appendChild(el('span', 'chip', 'geschätzt ' + r.rate + ' €/h')); }
     if (r.locv === 'FLAG') meta.appendChild(el('span', 'chip flag', 'Ort oder Reisen prüfen'));
     if (r.locv === 'FAIL') meta.appendChild(el('span', 'chip fail', 'Ort oder Reisen passt nicht'));
     if (r.jobstatus === 'expired') meta.appendChild(el('span', 'chip fail', 'geschlossen'));
@@ -523,7 +531,7 @@ function render(){
   const S = D.company || {};
   document.getElementById('colabel').textContent = S.label || 'Firmen-Projekte';
   if (!(D.companyCount || 0)) document.querySelector('.tab[data-tab=co]').style.display = 'none';
-  document.getElementById('cosub').textContent = 'Stand ' + (S.stand || '') + ' · Aufträge, die ' + (S.name || 'die Firma') + ' als Firma annehmen könnte: öffentliche Ausschreibungen und Gesuche von Firmen. ' + (S.note || '');
+  document.getElementById('cosub').textContent = 'Stand ' + (S.stand || '') + ' · Aufträge, die ' + (S.name || 'die Firma') + ' als Firma annehmen könnte: öffentliche Ausschreibungen und Gesuche von Firmen. ' + (S.note || '') + ' „Womit anfangen“ gewichtet die Punkte mit Eignung und Restzeit.';
   document.getElementById('coskip').textContent = S.skipped || '';
   document.getElementById('cocount').textContent = '(' + (D.companyCount || 0) + ')';
   initCompanyBar();
