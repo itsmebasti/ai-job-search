@@ -14,7 +14,7 @@
    "kind": "Öffentliche Ausschreibung", "buyer": "Stadt Musterstadt", "title": "Entwicklung einer Fachanwendung",
    "url": "https://ted.europa.eu/de/notice/-/detail/000000-2030",
    "frame": "Angebot bis 31.01.2030 · offenes Verfahren", "deadline": "Angebot bis 31.01.2030",
-   "volume": "40.000 € (Schätzwert)",
+   "volume": "40.000 € (Schätzwert)", "volume_eur": 40000,
    "topics": ["dev"], "group": "tender", "people": 4, "capacity": "3 bis 5 Leute über ein Jahr",
    "rate": null, "rate_note": "nicht genannt", "posted": "2030-01-02", "due": "2030-01-31",
    "entry_rank": 3, "effort_hours": 20,

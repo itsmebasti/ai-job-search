@@ -59,7 +59,7 @@ Record per entry:
 - `frame` and `deadline`: the deadline and what it is for (offer, or request to participate),
   the procedure; for listings without a deadline, since when it is online and the day you
   last saw it active
-- `volume`: stated value or "not stated"
+- `volume`: stated value or "not stated"; `volume_eur` the same as a number for sorting, `null` when not stated
 - `score`: fit to the company, 0-100
 - `entry` and `entry_why`: how hard it is to get in (easy / medium / hard) and the reason.
   Selection by references, a required product, incumbent suppliers and a short deadline make
