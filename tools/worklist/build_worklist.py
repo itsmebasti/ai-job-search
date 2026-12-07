@@ -92,6 +92,7 @@ for key, j in jobs.items():
         "form": forms.get(key, ""), "cv": cv_for(key), "where": where.get(key) or ["Portal, über den Link der Anzeige", ""],
         "strengths": j.get("strengths") or [], "gaps": j.get("gaps") or [],
         "jobstatus": j.get("status", ""),
+        "posted": j.get("posted_date") or "", "seen": j.get("first_seen") or "",
     })
 
 # Rows that are not in seen_jobs.json: speculative applications ("ini:<name>") and
@@ -109,7 +110,7 @@ for x in cfg.get("extra_rows", []):
 freelance = load("worklist_freelance.json", {"projects": [], "skipped": "", "stand": ""})
 for f in freelance["projects"]:
     k = "fl:" + f["id"]; u = f.get("url") or (freelance.get("base_url", "") + f.get("slug", ""))
-    rows.append({"key": k, "fl": True, "score": f.get("score"), "verdict": f.get("verdict", ""), "title": f["title"], "company": f["agency"], "url": u,
+    rows.append({"key": k, "fl": True, "posted": f.get("posted") or "", "score": f.get("score"), "verdict": f.get("verdict", ""), "title": f["title"], "company": f["agency"], "url": u,
         "loc": f["frame"], "locv": f.get("locv", ""), "salary": "kein Budget genannt" if "Budget" not in f["frame"] else "Budget steht in der Anzeige", "apply": f.get("send", ""), "anchor": f["rate"],
         "tags": (["Passt sehr gut"] if (f.get("score") or 0) >= 80 else []), "draft": drafts.get(k, ""), "subject": subjects.get(k, ""), "form": f.get("send", ""),
         "where": where.get(k) or [freelance.get("apply_via") or "Portal, Knopf „Bewerben“ am Projekt", u], "cv": cv_ref("en" if f.get("lang") == "en" else "de"),
@@ -488,6 +489,9 @@ function render(){
     if (r.loc) meta.appendChild(el('span', 'chip', r.loc));
     if (r.co && r.eligible) meta.appendChild(el('span', 'chip ' + (r.eligible === 'yes' ? 'tag' : r.eligible === 'no' ? 'fail' : 'flag'), ((D.company || {}).eligible_labels || {})[r.eligible] || r.eligible));
     if (r.co) { (r.topics || []).forEach(x => meta.appendChild(el('span', 'chip tag', ((D.company || {}).topic_labels || {})[x] || x))); if (r.capacity) meta.appendChild(el('span', 'chip', 'Kapazität: ' + r.capacity)); if (r.rate) meta.appendChild(el('span', 'chip', 'geschätzt ' + r.rate + ' €/h')); }
+    const dmy = x => x.slice(8, 10) + '.' + x.slice(5, 7) + '.' + x.slice(0, 4);
+    if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(r.posted || '')) meta.appendChild(el('span', 'chip', 'eingestellt ' + dmy(r.posted)));
+    else if (/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(r.seen || '')) meta.appendChild(el('span', 'chip', 'gefunden ' + dmy(r.seen) + ', Einstelldatum unbekannt'));
     if (r.locv === 'FLAG') meta.appendChild(el('span', 'chip flag', 'Ort oder Reisen prüfen'));
     if (r.locv === 'FAIL') meta.appendChild(el('span', 'chip fail', 'Ort oder Reisen passt nicht'));
     if (r.jobstatus === 'expired') meta.appendChild(el('span', 'chip fail', 'geschlossen'));
