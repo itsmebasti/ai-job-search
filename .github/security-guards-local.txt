@@ -1,0 +1,3 @@
+# Fork-local .gitignore negations (see tools/security_guards.py).
+# documents/* ignores everything under documents/; the README stays tracked.
+!documents/README.md

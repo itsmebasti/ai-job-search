@@ -1,0 +1,18 @@
+{
+ "_comment": "One file per kind, each a map from posting key to value. Shown together here.",
+ "worklist_extras.json": {
+  "example-gmbh_senior-engineer": {"salary": "60.000–70.000 €", "apply": "Formular auf der Karriereseite", "loc": "remote, Deutschland"}
+ },
+ "worklist_drafts.json": {
+  "example-gmbh_senior-engineer": "Hallo liebes Team bei Example,\n\n…"
+ },
+ "worklist_subjects.json": {
+  "example-gmbh_senior-engineer": "Bewerbung als Senior Engineer"
+ },
+ "worklist_forms.json": {
+  "example-gmbh_senior-engineer": "Formular fragt nach Gehaltsvorstellung und Starttermin."
+ },
+ "worklist_where.json": {
+  "example-gmbh_senior-engineer": ["E-Mail", "jobs@example.com"]
+ }
+}

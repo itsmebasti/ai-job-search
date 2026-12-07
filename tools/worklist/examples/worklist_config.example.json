@@ -1,0 +1,27 @@
+{
+ "default_anchor": "Ins Formular: 60.000 €",
+ "anchors": [
+  ["example-gmbh_senior", "Ins Formular: 68.000 €. Anzeige nennt 60.000–70.000 €"],
+  ["example-gmbh", "Ins Formular: 60.000 €"]
+ ],
+ "overrides": {
+  "example-gmbh_senior-engineer": {"salary": "60.000–70.000 €", "apply": "Formular auf der Karriereseite", "url": "https://example.com/jobs/1"}
+ },
+ "cv": {"de": "documents/cv/cv_de.pdf", "en": "documents/cv/cv_en.pdf"},
+ "german_postings": ["example-gmbh"],
+ "local": ["example-gmbh"],
+ "well_paid": ["sample-corp"],
+ "pay_top": {"example-gmbh_senior": 70},
+ "extra_rows": [
+  {
+   "key": "ini:Sample Labs", "scoreLabel": "ini", "title": "Initiativbewerbung", "company": "Sample Labs",
+   "url": "https://example.org/careers", "loc": "Musterstadt", "locv": "PASS",
+   "apply": "Mail mit CV als PDF.", "anchor": "Keine Zahl in der Mail",
+   "tags": ["Lokal"], "cv": "de", "where": ["E-Mail", "jobs@example.org"],
+   "strengths": ["Thema passt"], "gaps": ["Keine Stelle ausgeschrieben"]
+  }
+ ],
+ "initiative": [
+  ["Sample Labs", "Musterstadt", "Warum die Firma passt", "jobs@example.org", "https://example.org/careers"]
+ ]
+}

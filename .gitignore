@@ -121,3 +121,12 @@ company_research/*.json
 
 # Brainstorm mockups (superpowers visual companion) - never ship
 .superpowers/
+
+# Worklist page (tools/worklist): everything it reads and writes in documents/
+# is personal - postings applied to, salary figures, cover text drafts, status,
+# notes, messages typed on the page, call sheets, session logs. Only the README
+# at the top of documents/ is tracked; the code lives in tools/worklist/.
+# `documents/*` also covers files without a dot and any new subfolder. The
+# .gitkeep files already in git stay tracked; a new folder needs `git add -f`.
+documents/*
+!documents/README.md

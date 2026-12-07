@@ -1,0 +1,19 @@
+{
+ "stand": "1.1.2030",
+ "base_url": "https://portal.example.com/project/",
+ "apply_via": "Portal, Knopf „Bewerben“ am Projekt",
+ "note": "",
+ "skipped": "Angesehen und weggelassen: …",
+ "projects": [
+  {
+   "id": "sample-ai-engineer", "score": 78, "verdict": "Good Fit", "lang": "de", "locv": "PASS",
+   "title": "AI Engineer", "agency": "Sample Recruiting",
+   "slug": "ai-engineer-000000",
+   "frame": "100 % remote · Start 1.2.2030 · eingestellt 1.1.",
+   "what": "Kurzbeschreibung des Projekts.",
+   "rate": "70 €/h, nicht unter 60",
+   "send": "Nachricht im Formular plus CV",
+   "strengths": ["Aufgabe passt"], "gaps": ["Branche neu"]
+  }
+ ]
+}
