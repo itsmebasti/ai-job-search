@@ -122,7 +122,7 @@ company["projects"] = [f for f in company["projects"] if not company.get("min_pe
 for f in company["projects"]:
     rows.append({"key": "co:" + f["id"], "co": True, "topics": f.get("topics") or [], "people": f.get("people"), "capacity": f.get("capacity", ""), "rate": f.get("rate"),
         "rateNote": f.get("rate_note", ""), "posted": f.get("posted") or "", "due": f.get("due") or "", "entryRank": f.get("entry_rank"), "effortHours": f.get("effort_hours"),
-        "group": f.get("group", ""), "land": f.get("land", ""), "entry": f.get("entry", ""), "entryWhy": f.get("entry_why", ""), "effort": f.get("effort", ""),
+        "group": f.get("group", ""), "land": f.get("land", ""), "eligible": f.get("eligible", ""), "eligibleWhy": f.get("eligible_why", ""), "entry": f.get("entry", ""), "entryWhy": f.get("entry_why", ""), "effort": f.get("effort", ""),
         "score": f.get("score"), "verdict": "", "title": f["title"], "company": f["buyer"] + " · " + f["kind"], "url": f["url"],
         "loc": f["frame"], "locv": "", "salary": "", "apply": f.get("next", ""), "anchor": f.get("volume", ""), "tags": [], "draft": "", "subject": "", "form": "",
         "where": None, "cv": None, "strengths": f.get("strengths") or [], "gaps": f.get("gaps") or [], "jobstatus": "new"})
@@ -245,7 +245,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);verti
 </div>
 <div id="tab-co" style="display:none">
 <p class="sub" id="cosub"></p>
-<div class="bar" id="cobar" style="position:static;border-bottom:0;padding-top:0"><label>Sortieren <select id="cosort"></select></label> <label>Thema <select id="cotopic"></select></label> <label>Art <select id="cogroup"></select></label> <label>Land <select id="coland"></select></label> <span class="count" id="cocountshown"></span></div>
+<div class="bar" id="cobar" style="position:static;border-bottom:0;padding-top:0"><label>Sortieren <select id="cosort"></select></label> <label>Thema <select id="cotopic"></select></label> <label>Art <select id="cogroup"></select></label> <label>Land <select id="coland"></select></label> <label>Eignung <select id="coelig"></select></label> <span class="count" id="cocountshown"></span></div>
 <div id="colist"></div>
 <h2>Wege ohne Ausschreibung</h2>
 <div id="coways"></div>
@@ -417,6 +417,7 @@ const CO_SORTS = [
   ['rate', 'Geschätzter Stundensatz (höchster zuerst)', r => r.rate == null ? 1e9 : -r.rate],
   ['posted', 'Aktualität (neueste zuerst)', r => r.posted ? -Date.parse(r.posted) : 1e15],
   ['due', 'Frist (nächste zuerst)', r => r.due ? Date.parse(r.due) : 1e15],
+  ['eligible', 'Eignung (erfüllbare zuerst)', r => ({yes: 0, open: 1, partner: 2, unknown: 3, no: 4})[r.eligible] ?? 3],
   ['entry', 'Reinkommen (leichteste zuerst)', r => r.entryRank == null ? 1e9 : r.entryRank],
   ['effort', 'Aufwand (kleinster zuerst)', r => r.effortHours == null ? 1e9 : r.effortHours],
 ];
@@ -430,17 +431,19 @@ function initCompanyBar(){
   fill('cotopic', [['', 'Alle']].concat(uniq(r => r.topics || []).map(t => [t, labels[t] || t])), 'topic');
   fill('cogroup', [['', 'Alle']].concat(uniq(r => [r.group]).map(g => [g, CO_GROUPS[g] || g])), 'group');
   fill('coland', [['', 'Alle']].concat(uniq(r => [r.land]).sort().map(l => [l, l])), 'land');
+  const el2 = (D.company || {}).eligible_labels || {};
+  fill('coelig', [['', 'Alle'], ['!no', 'ohne „nicht erfüllbar“']].concat(uniq(r => [r.eligible]).map(x => [x, el2[x] || x])), 'elig');
 }
 function applyCompanyView(){
   const list = document.getElementById('colist'); const sel = id => (document.getElementById(id) || {}).value || '';
   if (!document.getElementById('cosort').options.length) return;
   const byKey = {}; D.rows.forEach(r => { if (r.co) byKey[r.key] = r; });
   const sort = CO_SORTS.find(x => x[0] === sel('cosort')) || CO_SORTS[0];
-  const topic = sel('cotopic'), group = sel('cogroup'), land = sel('coland');
+  const topic = sel('cotopic'), group = sel('cogroup'), land = sel('coland'), elig = sel('coelig');
   const cards = [...list.children].filter(c => byKey[c.dataset.key]);
   cards.sort((a, b) => { const x = byKey[a.dataset.key], y = byKey[b.dataset.key]; return (sort[2](x) - sort[2](y)) || ((y.score || 0) - (x.score || 0)); });
   let n = 0;
-  cards.forEach(c => { const r = byKey[c.dataset.key]; const ok = (!topic || (r.topics || []).indexOf(topic) >= 0) && (!group || r.group === group) && (!land || r.land === land); c.style.display = ok ? '' : 'none'; if (ok) n++; list.appendChild(c); });
+  cards.forEach(c => { const r = byKey[c.dataset.key]; const ok = (!topic || (r.topics || []).indexOf(topic) >= 0) && (!group || r.group === group) && (!land || r.land === land) && (!elig || (elig === '!no' ? r.eligible !== 'no' : r.eligible === elig)); c.style.display = ok ? '' : 'none'; if (ok) n++; list.appendChild(c); });
   document.getElementById('cocountshown').textContent = n + ' von ' + Object.keys(byKey).length + ' angezeigt';
 }
 function refreshAll(){ render(); renderIni(); }
@@ -474,12 +477,14 @@ function render(){
     if (r.weaker) meta.appendChild(el('span', 'chip flag', 'schwächer als: ' + r.weaker));
     if (r.fl || r.co) {} else if (r.salary) meta.appendChild(el('span', 'chip', r.salary)); else meta.appendChild(el('span', 'chip', 'Gehalt nicht genannt'));
     if (r.loc) meta.appendChild(el('span', 'chip', r.loc));
+    if (r.co && r.eligible) meta.appendChild(el('span', 'chip ' + (r.eligible === 'yes' ? 'tag' : r.eligible === 'no' ? 'fail' : 'flag'), ((D.company || {}).eligible_labels || {})[r.eligible] || r.eligible));
     if (r.co) { (r.topics || []).forEach(x => meta.appendChild(el('span', 'chip tag', ((D.company || {}).topic_labels || {})[x] || x))); if (r.capacity) meta.appendChild(el('span', 'chip', 'Kapazität: ' + r.capacity)); meta.appendChild(el('span', 'chip', r.rate ? 'geschätzt ' + r.rate + ' €/h' : 'Stundensatz unbekannt')); }
     if (r.locv === 'FLAG') meta.appendChild(el('span', 'chip flag', 'Ort oder Reisen prüfen'));
     if (r.locv === 'FAIL') meta.appendChild(el('span', 'chip fail', 'Ort oder Reisen passt nicht'));
     if (r.jobstatus === 'expired') meta.appendChild(el('span', 'chip fail', 'geschlossen'));
     t.appendChild(meta);
     const an = el('div', 'anchor'); an.appendChild(el('strong', null, r.co ? 'Volumen: ' : r.fl ? 'Stundensatz: ' : 'Gehaltsanker: ')); an.appendChild(document.createTextNode(r.anchor)); t.appendChild(an);
+    if (r.co && r.eligibleWhy) { const e0 = el('div', 'anchor'); e0.appendChild(el('strong', null, 'Eignung: ')); e0.appendChild(document.createTextNode(r.eligibleWhy)); t.appendChild(e0); }
     if (r.co && r.entry) { const e1 = el('div', 'anchor'); e1.appendChild(el('strong', null, 'Reinkommen: ')); e1.appendChild(document.createTextNode(r.entry + '. ' + r.entryWhy)); t.appendChild(e1); const e2 = el('div', 'anchor'); e2.appendChild(el('strong', null, 'Aufwand: ')); e2.appendChild(document.createTextNode(r.effort)); t.appendChild(e2); }
     head.appendChild(t);
     head.appendChild(statusSelect(r.key, render));

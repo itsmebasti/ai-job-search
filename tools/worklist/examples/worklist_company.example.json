@@ -3,6 +3,7 @@
  "label": "Firmen-Projekte",
  "stand": "1.1.2030",
  "min_people": 3,
+ "eligible_labels": {"yes": "Eignung: erfüllbar", "open": "Eignung: offen", "partner": "Eignung: nur mit Partner", "no": "Eignung: nicht erfüllbar", "unknown": "Eignung: ungeprüft"},
  "topic_labels": {"dev": "Softwareentwicklung", "crm": "CRM"},
  "note": "Punkte sind eine Einschätzung.",
  "skipped": "Gelesen und weggelassen: …",
@@ -16,6 +17,7 @@
    "topics": ["dev"], "group": "tender", "people": 4, "capacity": "3 bis 5 Leute über ein Jahr",
    "rate": null, "rate_note": "nicht genannt", "posted": "2030-01-02", "due": "2030-01-31",
    "entry_rank": 3, "effort_hours": 20,
+   "eligible": "open", "eligible_why": "Drei Referenzen und ein Mindestumsatz verlangt.",
    "entry": "mittel", "entry_why": "Offenes Verfahren, jeder darf anbieten.", "effort": "2 bis 3 Tage für das Angebot.",
    "next": "Unterlagen laden und Eignungskriterien lesen.",
    "strengths": ["Passt zum Angebot der Firma"], "gaps": ["Referenzen verlangt"]

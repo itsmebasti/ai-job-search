@@ -60,6 +60,16 @@ Record per entry:
   Selection by references, a required product, incumbent suppliers and a short deadline make
   it hard. References from another field do not carry over.
 - `effort`: hours or days to respond, and what follows if invited
+- `eligible` and `eligible_why`: check the mandatory selection criteria before anything
+  else. EU notices carry them in machine-readable form: fetch
+  `https://ted.europa.eu/en/notice/<number>/xml` and read the `efac:SelectionCriteria`
+  blocks (minimum turnover, headcount, years in business, number and kind of references,
+  certificates). Compare them with the company facts in the context file and set `yes`,
+  `open` (depends on a fact you do not have), `partner` (only as part of a consortium or
+  as subcontractor), `no`, or `unknown` (criteria are only in the tender documents). A
+  good fit that fails a mandatory criterion is not an opportunity; say so.
+- Award notices name the winners of framework agreements. For a small company these
+  winners are prospects for subcontracts; list them under `ways`.
 - `next`: the one next step
 - Fields the page sorts and filters by:
   - `topics`: list of short keys for what the work is about; labels in `topic_labels` at the
